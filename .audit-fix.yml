@@ -4,7 +4,7 @@
 # To say that a lockfile must never be proposed, list it under ignore:
 #
 #   ignore:
-#     - ./path/to/bun.lock
+#     - ./path/to/bun.lock 
 
 lockfiles:
   - ./bun.lock

@@ -1,0 +1,10 @@
+# The lockfiles that audit-fix keeps free of known vulnerabilities, as paths from the repository root.
+# audit-fix proposes a pull request to this file when a lockfile is added or removed. It is never merged for you.
+#
+# To say that a lockfile must never be proposed, list it under ignore:
+#
+#   ignore:
+#     - ./path/to/bun.lock
+
+lockfiles:
+  - ./bun.lock

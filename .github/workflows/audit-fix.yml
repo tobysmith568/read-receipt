@@ -74,8 +74,12 @@ jobs:
 
       - name: Run bun audit fix
         working-directory: "${{ matrix.prefix || '.' }}"
-        run: bun audit fix
-        continue-on-error: true
+        run: |
+          status=0
+          bun audit fix || status=$?
+          if [ "${status}" -ne 0 ]; then
+            echo "::notice::bun audit fix exited with ${status}, which is normal when some advisories cannot be fixed"
+          fi
 
       - name: Create patch
         run: |
@@ -188,8 +192,12 @@ jobs:
 
       - name: Run npm audit fix
         working-directory: "${{ matrix.prefix || '.' }}"
-        run: npm audit fix --ignore-scripts
-        continue-on-error: true
+        run: |
+          status=0
+          npm audit fix --ignore-scripts || status=$?
+          if [ "${status}" -ne 0 ]; then
+            echo "::notice::npm audit fix --ignore-scripts exited with ${status}, which is normal when some advisories cannot be fixed"
+          fi
 
       - name: Create patch
         run: |

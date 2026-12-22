@@ -16,7 +16,9 @@ geolocation, user agent, and the time between sending and opening).
 
 ## Current stack (mid-migration)
 
-- Bun (runtime + package manager, `bun.lock`)
+- Bun (runtime + package manager, `bun.lock`), pinned to an exact version in
+  `package.json`'s `packageManager` field (which `oven-sh/setup-bun` reads) and
+  in the `Dockerfile`'s `oven/bun` tags. Keep the two in step.
 - Astro 7, `output: "server"` via `@astrojs/node` (`mode: "standalone"`) — static
   pages are prerendered at build time (`export const prerender = true`); only the
   two API routes run per-request. The built entry point (`dist/server/entry.mjs`)

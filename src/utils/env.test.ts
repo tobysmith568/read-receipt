@@ -3,13 +3,21 @@ import { type Env, getEnv } from "./env";
 
 describe("env utils", () => {
   let originalEnv: any;
+  let originalDev: string | undefined;
 
   beforeAll(() => {
     originalEnv = process.env;
+    originalDev = process.env.DEV;
   });
 
   afterAll(() => {
     process.env = originalEnv;
+
+    if (originalDev === undefined) {
+      delete process.env.DEV;
+    } else {
+      process.env.DEV = originalDev;
+    }
   });
 
   describe("getEnv", () => {
@@ -23,6 +31,7 @@ describe("env utils", () => {
       //process.env.NODE_ENV = "development"; // Omitted because it is read-only
       process.env.DEV_IP = "dev ip";
       process.env.FORCE_HTTP = "true";
+      process.env.DEV = "";
 
       const result = getEnv();
 
@@ -55,6 +64,7 @@ describe("env utils", () => {
       //process.env.NODE_ENV = ""; // Omitted because it is read-only
       process.env.DEV_IP = "";
       process.env.FORCE_HTTP = "";
+      process.env.DEV = "";
 
       const result = getEnv();
 
@@ -75,6 +85,14 @@ describe("env utils", () => {
       };
 
       expect(result).toEqual(expectedEnv);
+    });
+
+    it("should return dev.isDev as true if DEV is set", () => {
+      process.env.DEV = "true";
+
+      const result = getEnv();
+
+      expect(result.dev.isDev).toBe(true);
     });
 
     ["", " ", "0", "1", "false", "True", "anything"].forEach(value =>

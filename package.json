@@ -8,6 +8,7 @@
     "url": "https://tobysmith.uk"
   },
   "license": "UNLICENSED",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "astro dev",
     "smtp4dev": "docker compose up -d smtp4dev",

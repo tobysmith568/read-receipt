@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { z } from "zod";
 import { firstEmailAsHtml } from "../../emails/first-email";
 import { getDomainForRequest } from "../../utils/domain";
 import { sendHtml } from "../../utils/email";
@@ -12,9 +13,19 @@ export interface SubmitResponse {
   error?: string;
 }
 
+const submitBodySchema = z.object({
+  email: z.string().trim().pipe(z.email())
+});
+
 export const POST: APIRoute = async ({ request }) => {
   try {
-    await handleRequest(request);
+    const body = submitBodySchema.safeParse(await request.json());
+
+    if (!body.success) {
+      return jsonResponse({ success: false }, 400);
+    }
+
+    await handleRequest(request, body.data.email);
     return jsonResponse({ success: true }, 200);
   } catch (error) {
     return jsonResponse(
@@ -27,11 +38,9 @@ export const POST: APIRoute = async ({ request }) => {
 const describeError = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
-const handleRequest = async (request: Request) => {
+const handleRequest = async (request: Request, recipientEmailAddress: string) => {
   const currentDomain = getDomainForRequest(request);
 
-  const body = await request.json();
-  const recipientEmailAddress = body.email;
   const recipientEmailAddressBase64 = encodeURIComponent(recipientEmailAddress);
 
   const timestamp = getCurrentTimestampUTC();

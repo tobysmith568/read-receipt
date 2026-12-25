@@ -2,6 +2,7 @@ import type { APIContext, APIRoute } from "astro";
 import { secondEmailAsHtml, type Times, type User } from "../../../../emails/second-email";
 import { getDomainForRequest } from "../../../../utils/domain";
 import { sendHtml } from "../../../../utils/email";
+import { emailAddressSchema } from "../../../../utils/email-address";
 import { getIpData, getIpFromRequest } from "../../../../utils/ip";
 import {
   getCurrentTimestampUTC,
@@ -71,7 +72,7 @@ const getQueryArgs = (params: APIContext["params"]): { email: string; timestamp:
   // Astro's router decodes path segments with `decodeURI`, which deliberately
   // leaves `%40` (and other reserved-delimiter escapes) alone, so the `email`
   // param arrives as e.g. "user%40example.com" rather than "user@example.com".
-  return { email: decodeURIComponent(email), timestamp };
+  return { email: emailAddressSchema.parse(decodeURIComponent(email)), timestamp };
 };
 
 const sendPixel = (): Response =>

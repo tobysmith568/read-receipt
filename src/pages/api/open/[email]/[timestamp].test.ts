@@ -194,4 +194,18 @@ describe("Submit API", () => {
     expect(response.headers.get("Content-Type")).toBe("image/png");
     expect(response.headers.get("Cache-Control")).toBe("no-store");
   });
+
+  it("should not send anything if the email is a list of addresses", async () => {
+    const emails = encodeURIComponent("a@example.com, b@example.com");
+
+    await GET(makeContext(emails, timeStampOfFirstEmail.toString()));
+
+    expect(mockedSendHtml).not.toHaveBeenCalled();
+  });
+
+  it("should still return the tracking pixel if the email is invalid", async () => {
+    const response = await GET(makeContext("someone", timeStampOfFirstEmail.toString()));
+
+    expect(response.headers.get("Content-Type")).toBe("image/png");
+  });
 });

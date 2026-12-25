@@ -3,6 +3,7 @@ import { z } from "zod";
 import { firstEmailAsHtml } from "../../emails/first-email";
 import { getDomainForRequest } from "../../utils/domain";
 import { sendHtml } from "../../utils/email";
+import { emailAddressSchema } from "../../utils/email-address";
 import { getEnv } from "../../utils/env";
 import { getCurrentTimestampUTC } from "../../utils/time";
 
@@ -14,7 +15,7 @@ export interface SubmitResponse {
 }
 
 const submitBodySchema = z.object({
-  email: z.string().trim().pipe(z.email())
+  email: emailAddressSchema
 });
 
 export const POST: APIRoute = async ({ request }) => {

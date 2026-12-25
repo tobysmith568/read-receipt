@@ -48,7 +48,7 @@ describe("Submit API", () => {
     mockedGetEnv.mockReset().mockReturnValue(buildEnv(false));
   });
 
-  const buildRequest = (email: string): Request =>
+  const buildRequest = (email: unknown): Request =>
     new Request("http://example.com/api/submit", {
       method: "POST",
       body: JSON.stringify({ email })
@@ -132,6 +132,37 @@ describe("Submit API", () => {
     await expect(response.json()).resolves.toEqual({
       success: false,
       error: "anything"
+    });
+  });
+
+  describe("email validation", () => {
+    const invalidEmails: [string, unknown][] = [
+      ["a list of addresses", "a@example.com, b@example.com"],
+      ["a display name", "Someone <a@example.com>"],
+      ["text after the address", "a@example.com extra"],
+      ["no domain", "someone"],
+      ["an empty string", ""],
+      ["missing", undefined],
+      ["an array", ["a@example.com", "b@example.com"]]
+    ];
+
+    it.each(invalidEmails)("should return a 400 when the email is %s", async (_, email) => {
+      const response = await POST(makeContext(buildRequest(email)));
+
+      expect(response.status).toBe(400);
+      await expect(response.json()).resolves.toEqual({ success: false });
+    });
+
+    it.each(invalidEmails)("should not send anything when the email is %s", async (_, email) => {
+      await POST(makeContext(buildRequest(email)));
+
+      expect(mockedSendHtml).not.toHaveBeenCalled();
+    });
+
+    it("should trim whitespace around the email", async () => {
+      await POST(makeContext(buildRequest(`  ${usersEmail}  `)));
+
+      expect(mockedSendHtml).toHaveBeenCalledWith(usersEmail, "Read Receipt", emailContent);
     });
   });
 });

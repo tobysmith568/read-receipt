@@ -141,6 +141,7 @@ Other notable pieces:
   the two outbound emails (not part of the Astro page tree).
 - `getIpData` (`src/utils/ip.ts`) never throws: if the IP API is slow (over 3
   seconds), rate limited or down, the second email is sent without a location.
+  It logs only the status or error code, never the IP or email address.
 - E2E tests stub the IP API (`e2e/ip-api-server.ts`). The real one is only
   exercised by `smoke/`, on a schedule, so it can't block a PR or a deployment.
   If an already running app is reused for a local e2e run, it needs

@@ -173,6 +173,10 @@ jobs:
       - name: Run E2E tests
         run: bunx playwright test --project=${{ matrix.browser }}
 
+      - name: Print app logs
+        if: failure()
+        run: docker logs test_container
+
       - name: Upload E2E results
         if: always()
         uses: actions/upload-artifact@v7

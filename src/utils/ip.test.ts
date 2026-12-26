@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
 import { isolatedModuleMock } from "../test-support/isolated-module-mock";
 import type { Env, getEnv as GetEnv } from "./env";
 import { getIpData, getIpFromRequest } from "./ip";
@@ -64,8 +64,14 @@ describe("ip utils", () => {
 
   describe("getIpData", () => {
     const ipApiUrl = "http://ip-api.example";
+    let warn: ReturnType<typeof spyOn<Console, "warn">>;
+
+    afterEach(() => {
+      warn.mockRestore();
+    });
 
     beforeEach(() => {
+      warn = spyOn(console, "warn").mockImplementation(() => {});
       mockedAxiosGet.mockReset();
       mockedGetEnv.mockReset().mockReturnValue({ ipApi: { url: ipApiUrl } } as Env);
     });
@@ -101,6 +107,30 @@ describe("ip utils", () => {
       const result = await getIpData(userIp);
 
       expect(result).toBeUndefined();
+    });
+
+    it("should log that the rate limit was hit if ip-api.com returns a 429", async () => {
+      mockedAxiosGet.mockRejectedValue({ response: { status: 429 } });
+
+      await getIpData(userIp);
+
+      expect(warn.mock.calls).toEqual([["IP API lookup failed: rate limited (429)"]]);
+    });
+
+    it("should log the status if ip-api.com returns any other error status", async () => {
+      mockedAxiosGet.mockRejectedValue({ response: { status: 500 } });
+
+      await getIpData(userIp);
+
+      expect(warn.mock.calls).toEqual([["IP API lookup failed: status 500"]]);
+    });
+
+    it("should log the error code if there is no response from ip-api.com", async () => {
+      mockedAxiosGet.mockRejectedValue({ code: "ECONNABORTED" });
+
+      await getIpData(userIp);
+
+      expect(warn.mock.calls).toEqual([["IP API lookup failed: ECONNABORTED"]]);
     });
 
     it("should return the response body if ip-api.com returns a 200 status code", async () => {

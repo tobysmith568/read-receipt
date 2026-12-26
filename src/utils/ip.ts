@@ -35,16 +35,6 @@ export const getIpFromRequest = (request: Request): string => {
   return ip;
 };
 
-const describeFailure = (error: unknown): string => {
-  const { response, code } = error as { response?: { status?: number }; code?: string };
-
-  if (response?.status === 429) {
-    return "rate limited (429)";
-  }
-
-  return response?.status ? `status ${response.status}` : (code ?? "unknown error");
-};
-
 // The location is a nice-to-have: the second email still has to be sent without
 // it, so a slow, rate limited or unavailable IP API must never throw from here.
 export const getIpData = async (ip: string): Promise<IpResponse | undefined> => {
@@ -58,9 +48,7 @@ export const getIpData = async (ip: string): Promise<IpResponse | undefined> => 
     }
 
     return result.data;
-  } catch (error) {
-    // Only ever log the status or code: the full error includes the user's IP
-    console.warn(`IP API lookup failed: ${describeFailure(error)}`);
+  } catch {
     return undefined;
   }
 };

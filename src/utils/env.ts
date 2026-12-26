@@ -14,6 +14,9 @@ export interface Env {
     ip?: string;
   };
   forceHttp: boolean;
+  ipApi: {
+    url: string;
+  };
 }
 
 /**
@@ -40,7 +43,10 @@ export const getEnv = (): Env => ({
     isDev: Boolean(import.meta.env.DEV),
     ip: isFalsyOrEmpty(readEnvVar("DEV_IP")) ? undefined : readEnvVar("DEV_IP")
   },
-  forceHttp: readEnvVar("FORCE_HTTP") === "true"
+  forceHttp: readEnvVar("FORCE_HTTP") === "true",
+  ipApi: {
+    url: readEnvVar("IP_API_URL") || "http://ip-api.com"
+  }
 });
 
 const isFalsyOrEmpty = (value: string | undefined | null): boolean => {

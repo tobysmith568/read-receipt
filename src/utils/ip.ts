@@ -16,6 +16,8 @@ export interface IpResponse {
   proxy: boolean;
 }
 
+const ipApiTimeoutMs = 3000;
+
 export const getIpFromRequest = (request: Request): string => {
   const env = getEnv();
 
@@ -33,14 +35,20 @@ export const getIpFromRequest = (request: Request): string => {
   return ip;
 };
 
+// The location is a nice-to-have: the second email still has to be sent without
+// it, so a slow, rate limited or unavailable IP API must never throw from here.
 export const getIpData = async (ip: string): Promise<IpResponse | undefined> => {
-  const url = `http://ip-api.com/json/${ip}?fields=status,message,country,countryCode,region,regionName,city,zip,lat,lon,isp,mobile,proxy`;
+  const url = `${getEnv().ipApi.url}/json/${ip}?fields=status,message,country,countryCode,region,regionName,city,zip,lat,lon,isp,mobile,proxy`;
 
-  const result = await axios.get<IpResponse>(url);
+  try {
+    const result = await axios.get<IpResponse>(url, { timeout: ipApiTimeoutMs });
 
-  if (result.status !== 200) {
+    if (result.status !== 200) {
+      return undefined;
+    }
+
+    return result.data;
+  } catch {
     return undefined;
   }
-
-  return result.data;
 };

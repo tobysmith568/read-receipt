@@ -31,6 +31,7 @@ describe("env utils", () => {
       //process.env.NODE_ENV = "development"; // Omitted because it is read-only
       process.env.DEV_IP = "dev ip";
       process.env.FORCE_HTTP = "true";
+      process.env.IP_API_URL = "ip api url";
       process.env.DEV = "";
 
       const result = getEnv();
@@ -48,7 +49,10 @@ describe("env utils", () => {
           isDev: false,
           ip: "dev ip"
         },
-        forceHttp: true
+        forceHttp: true,
+        ipApi: {
+          url: "ip api url"
+        }
       };
 
       expect(result).toEqual(expectedEnv);
@@ -64,6 +68,7 @@ describe("env utils", () => {
       //process.env.NODE_ENV = ""; // Omitted because it is read-only
       process.env.DEV_IP = "";
       process.env.FORCE_HTTP = "";
+      process.env.IP_API_URL = "";
       process.env.DEV = "";
 
       const result = getEnv();
@@ -81,7 +86,10 @@ describe("env utils", () => {
           isDev: false,
           ip: undefined
         },
-        forceHttp: false
+        forceHttp: false,
+        ipApi: {
+          url: "http://ip-api.com"
+        }
       };
 
       expect(result).toEqual(expectedEnv);

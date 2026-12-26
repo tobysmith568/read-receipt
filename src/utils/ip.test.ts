@@ -11,7 +11,11 @@ describe("ip utils", () => {
   })).getEnv;
 
   const mockedAxiosGet = isolatedModuleMock("axios", () => ({
-    default: { get: mock<(url: string) => Promise<{ status: number; data: unknown }>>() }
+    default: {
+      get: mock<
+        (url: string, config: { timeout: number }) => Promise<{ status: number; data: unknown }>
+      >()
+    }
   })).default.get;
 
   const devIp = "123.456.789.0";
@@ -59,11 +63,14 @@ describe("ip utils", () => {
   });
 
   describe("getIpData", () => {
+    const ipApiUrl = "http://ip-api.example";
+
     beforeEach(() => {
       mockedAxiosGet.mockReset();
+      mockedGetEnv.mockReset().mockReturnValue({ ipApi: { url: ipApiUrl } } as Env);
     });
 
-    it("should make a get request to ip-api.com with the given ip address", async () => {
+    it("should make a get request to the configured ip api with the given ip address and a timeout", async () => {
       mockedAxiosGet.mockResolvedValue({
         status: 200,
         data: {}
@@ -71,8 +78,8 @@ describe("ip utils", () => {
 
       await getIpData(userIp);
 
-      const url = `http://ip-api.com/json/${userIp}?fields=status,message,country,countryCode,region,regionName,city,zip,lat,lon,isp,mobile,proxy`;
-      expect(mockedAxiosGet).toHaveBeenCalledWith(url);
+      const url = `${ipApiUrl}/json/${userIp}?fields=status,message,country,countryCode,region,regionName,city,zip,lat,lon,isp,mobile,proxy`;
+      expect(mockedAxiosGet).toHaveBeenCalledWith(url, { timeout: 3000 });
     });
 
     non200StatusCodes.forEach(non200StatusCode =>
@@ -87,6 +94,14 @@ describe("ip utils", () => {
         expect(result).toBeUndefined();
       })
     );
+
+    it("should return undefined if the request to ip-api.com fails", async () => {
+      mockedAxiosGet.mockRejectedValue(new Error("timeout of 3000ms exceeded"));
+
+      const result = await getIpData(userIp);
+
+      expect(result).toBeUndefined();
+    });
 
     it("should return the response body if ip-api.com returns a 200 status code", async () => {
       const response = {

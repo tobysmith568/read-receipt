@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { IP_API_PORT } from "./e2e/ip-api-server";
 
 export default defineConfig({
   testDir: "e2e",
@@ -15,7 +16,10 @@ export default defineConfig({
     // starts, so this must reuse that rather than trying to bind its own.
     reuseExistingServer: true,
     timeout: 120_000,
-    env: { PORT: "3000" } // @astrojs/node defaults to 8080 when PORT is unset
+    env: {
+      PORT: "3000", // @astrojs/node defaults to 8080 when PORT is unset
+      IP_API_URL: `http://localhost:${IP_API_PORT}`
+    }
   },
   use: {
     baseURL: "http://localhost:3000",

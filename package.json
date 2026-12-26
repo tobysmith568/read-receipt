@@ -17,6 +17,7 @@
     "lint": "biome ci .",
     "typecheck": "tsc --noEmit",
     "test": "bun test src infra",
+    "smoke": "bun test smoke",
     "e2e": "playwright test --ui",
     "infra:apply": "bun run infra/apply.ts",
     "infra:bootstrap": "bun run infra/bootstrap.ts"

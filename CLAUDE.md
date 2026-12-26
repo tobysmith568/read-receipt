@@ -65,6 +65,7 @@ bun run typecheck      # tsc --noEmit over src/ and infra/
 bun run test           # bun test src infra (colocated *.test.ts(x) unit tests, excluding e2e/)
 bun test src/utils/domain.test.ts     # run a single test file
 bun test src -t "test name"           # run tests matching a name
+bun run smoke          # call the real ip-api.com (smoke/), run weekly by smoke.yml
 bun run e2e            # open the Playwright UI (interactive) - auto builds/starts the app if nothing's running on :3000
 bunx playwright test     # run Playwright headlessly (used in CI, against a built Docker image)
 bunx playwright test --project=chromium  # run a single project (also: firefox)
@@ -93,6 +94,8 @@ EMAIL_PASS=pass
 DEV_IP=95.150.202.188   # mock IP used for dev builds, since localhost has no real one
 FORCE_HTTP=true         # needed once running the *built* app (bun run start / docker compose up app); harmless in dev
 ```
+
+`IP_API_URL` is optional and defaults to `http://ip-api.com`. Only the e2e suite sets it, to point the app at its stub.
 
 Read in `src/utils/env.ts` via `getEnv()` — always go through that function rather
 than reading env vars directly elsewhere. `getEnv()` reads `process.env[key] ||
@@ -136,6 +139,12 @@ Other notable pieces:
 
 - `src/emails/*.tsx` — React components rendered server-side to HTML strings for
   the two outbound emails (not part of the Astro page tree).
+- `getIpData` (`src/utils/ip.ts`) never throws: if the IP API is slow (over 3
+  seconds), rate limited or down, the second email is sent without a location.
+- E2E tests stub the IP API (`e2e/ip-api-server.ts`). The real one is only
+  exercised by `smoke/`, on a schedule, so it can't block a PR or a deployment.
+  If an already running app is reused for a local e2e run, it needs
+  `IP_API_URL=http://localhost:4527`.
 - `src/utils/domain.ts` — derives the current request's domain (used to build
   absolute links inside emails) from the Fetch API `Request`'s `host` header.
 - Static pages (`404.astro`, `privacy.astro`, `terms.astro`, `licenses.astro`) are

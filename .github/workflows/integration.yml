@@ -167,6 +167,7 @@ jobs:
           -e "EMAIL_PASS=pass"
           -e "DEV_IP=95.150.202.188"
           -e "FORCE_HTTP=true"
+          -e "IP_API_URL=http://172.17.0.1:4527"
           ${{ env.IMAGE_NAME }}:${{ github.sha }}
 
       - name: Run E2E tests

@@ -11,6 +11,7 @@ interface ImportMetaEnv {
   readonly EMAIL_PASS?: string;
   readonly DEV_IP?: string;
   readonly FORCE_HTTP?: string;
+  readonly IP_API_URL?: string;
 }
 
 interface ImportMeta {

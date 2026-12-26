@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
+import { stubbedIpData } from "../ip-api-server";
 import { getLastEmail } from "../mail-client";
 
 // Matches any attributes between the closing quote of `src` and the closing
@@ -81,6 +82,10 @@ test.describe("Index", () => {
     await expect
       .poll(async () => (await getLastEmail(userEmail))?.subject, { timeout: 10000 })
       .toBe("You just opened your email!");
+
+    const secondEmail = await getLastEmail(userEmail);
+
+    expect(secondEmail?.html).toContain(stubbedIpData.city);
   });
 
   test("Clicking 'Send another' re-shows the email input", async ({ page }) => {

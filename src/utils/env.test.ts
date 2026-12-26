@@ -32,6 +32,7 @@ describe("env utils", () => {
       process.env.DEV_IP = "dev ip";
       process.env.FORCE_HTTP = "true";
       process.env.IP_API_URL = "ip api url";
+      process.env.HEALTH_CHECK_TOKEN = "health token";
       process.env.DEV = "";
 
       const result = getEnv();
@@ -52,6 +53,9 @@ describe("env utils", () => {
         forceHttp: true,
         ipApi: {
           url: "ip api url"
+        },
+        healthCheck: {
+          token: "health token"
         }
       };
 
@@ -69,6 +73,7 @@ describe("env utils", () => {
       process.env.DEV_IP = "";
       process.env.FORCE_HTTP = "";
       process.env.IP_API_URL = "";
+      process.env.HEALTH_CHECK_TOKEN = "";
       process.env.DEV = "";
 
       const result = getEnv();
@@ -89,6 +94,9 @@ describe("env utils", () => {
         forceHttp: false,
         ipApi: {
           url: "http://ip-api.com"
+        },
+        healthCheck: {
+          token: undefined
         }
       };
 

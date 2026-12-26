@@ -15,6 +15,7 @@ export const WIF_PROVIDER_ID = "github";
 
 export const EMAIL_USER_SECRET_ID = "Read-Receipt-Email-User";
 export const EMAIL_PASS_SECRET_ID = "Read-Receipt-Email-Pass";
+export const HEALTH_CHECK_TOKEN_SECRET_ID = "Read-Receipt-Health-Check-Token";
 
 export function artifactRegistryImage(tag: string): string {
   return `${REGION}-docker.pkg.dev/${PROJECT}/${REPOSITORY}/${SERVICE_NAME}:${tag}`;

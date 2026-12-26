@@ -11,6 +11,7 @@ import { WorkloadIdentityPool } from "./resources/workload-identity-pool";
 async function main(): Promise<void> {
   const emailUser = requireEnv("EMAIL_USER");
   const emailPass = requireEnv("EMAIL_PASS");
+  const healthCheckToken = requireEnv("HEALTH_CHECK_TOKEN");
   const projectNumber = await getProjectNumber();
 
   const wif = new WorkloadIdentityPool(
@@ -47,6 +48,11 @@ async function main(): Promise<void> {
 
   await new SecretManagerSecret(config.PROJECT, config.EMAIL_USER_SECRET_ID, emailUser).apply();
   await new SecretManagerSecret(config.PROJECT, config.EMAIL_PASS_SECRET_ID, emailPass).apply();
+  await new SecretManagerSecret(
+    config.PROJECT,
+    config.HEALTH_CHECK_TOKEN_SECRET_ID,
+    healthCheckToken
+  ).apply();
 
   const runtimeSa = new ServiceAccount(
     config.PROJECT,
@@ -55,7 +61,11 @@ async function main(): Promise<void> {
   );
   await runtimeSa.apply();
 
-  for (const secretId of [config.EMAIL_USER_SECRET_ID, config.EMAIL_PASS_SECRET_ID]) {
+  for (const secretId of [
+    config.EMAIL_USER_SECRET_ID,
+    config.EMAIL_PASS_SECRET_ID,
+    config.HEALTH_CHECK_TOKEN_SECRET_ID
+  ]) {
     await new IamBinding(
       { kind: "secret", project: config.PROJECT, secretId },
       `serviceAccount:${runtimeSa.email}`,

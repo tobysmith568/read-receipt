@@ -1,0 +1,27 @@
+name: Health
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ip-api:
+    name: IP API
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check that production can get location data
+        run: >
+          curl
+          --fail
+          --silent
+          --show-error
+          --max-time 60
+          --header "Authorization: Bearer $HEALTH_CHECK_TOKEN"
+          https://read-receipt.tobythe.dev/api/health/ip
+        env:
+          HEALTH_CHECK_TOKEN: ${{ secrets.HEALTH_CHECK_TOKEN }}

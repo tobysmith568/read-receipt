@@ -21,7 +21,7 @@ geolocation, user agent, and the time between sending and opening).
   in the `Dockerfile`'s `oven/bun` tags. Keep the two in step.
 - Astro 7, `output: "server"` via `@astrojs/node` (`mode: "standalone"`) — static
   pages are prerendered at build time (`export const prerender = true`); only the
-  two API routes run per-request. The built entry point (`dist/server/entry.mjs`)
+  API routes run per-request. The built entry point (`dist/server/entry.mjs`)
   runs under `bun`, not `node`.
 - `@astrojs/react` provides the one React island (the email form); everything else
   is native `.astro` + scoped `<style>`
@@ -65,7 +65,6 @@ bun run typecheck      # tsc --noEmit over src/ and infra/
 bun run test           # bun test src infra (colocated *.test.ts(x) unit tests, excluding e2e/)
 bun test src/utils/domain.test.ts     # run a single test file
 bun test src -t "test name"           # run tests matching a name
-bun run smoke          # call the real ip-api.com (smoke/), run weekly by smoke.yml
 bun run e2e            # open the Playwright UI (interactive) - auto builds/starts the app if nothing's running on :3000
 bunx playwright test     # run Playwright headlessly (used in CI, against a built Docker image)
 bunx playwright test --project=chromium  # run a single project (also: firefox)
@@ -96,6 +95,8 @@ FORCE_HTTP=true         # needed once running the *built* app (bun run start / d
 ```
 
 `IP_API_URL` is optional and defaults to `http://ip-api.com`. Only the e2e suite sets it, to point the app at its stub.
+
+`HEALTH_CHECK_TOKEN` is optional locally: without it `/api/health/ip` returns 404. Production gets it from Secret Manager, and it must also be a GitHub repository secret for `health.yml` and `deployment.yml`.
 
 Read in `src/utils/env.ts` via `getEnv()` — always go through that function rather
 than reading env vars directly elsewhere. `getEnv()` reads `process.env[key] ||
@@ -141,10 +142,12 @@ Other notable pieces:
   the two outbound emails (not part of the Astro page tree).
 - `getIpData` (`src/utils/ip.ts`) never throws: if the IP API is slow (over 3
   seconds), rate limited or down, the second email is sent without a location.
-- E2E tests stub the IP API (`e2e/ip-api-server.ts`). The real one is only
-  exercised by `smoke/`, on a schedule, so it can't block a PR or a deployment.
-  If an already running app is reused for a local e2e run, it needs
-  `IP_API_URL=http://localhost:4527`.
+- E2E tests stub the IP API (`e2e/ip-api-server.ts`), so it can't block a PR or
+  a deployment. If an already running app is reused for a local e2e run, it
+  needs `IP_API_URL=http://localhost:4527`.
+- `src/pages/api/health/ip.ts` reports whether the deployment can get location
+  data from the real IP API (200 or 503). It needs a bearer token, and
+  `health.yml` calls it weekly.
 - `src/utils/domain.ts` — derives the current request's domain (used to build
   absolute links inside emails) from the Fetch API `Request`'s `host` header.
 - Static pages (`404.astro`, `privacy.astro`, `terms.astro`, `licenses.astro`) are
@@ -193,7 +196,7 @@ Other notable pieces:
   (`Read-Receipt-Email-User`/`Read-Receipt-Email-Pass`), referenced via
   `--set-secrets`, not plaintext Cloud Run env vars; the Cloud Run service runs
   as a dedicated `read-receipt-runtime@` service account (just
-  `secretmanager.secretAccessor` on those two secrets), not the project's
+  `secretmanager.secretAccessor` on those and the health check token), not the project's
   default compute service account.
   There's a second entrypoint, `bun run infra:bootstrap`, for the IAM-admin-
   shaped resources that must never be something CI can touch: the WIF pool/

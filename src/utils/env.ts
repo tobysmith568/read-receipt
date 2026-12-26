@@ -17,6 +17,9 @@ export interface Env {
   ipApi: {
     url: string;
   };
+  healthCheck: {
+    token?: string;
+  };
 }
 
 /**
@@ -46,6 +49,9 @@ export const getEnv = (): Env => ({
   forceHttp: readEnvVar("FORCE_HTTP") === "true",
   ipApi: {
     url: readEnvVar("IP_API_URL") || "http://ip-api.com"
+  },
+  healthCheck: {
+    token: readEnvVar("HEALTH_CHECK_TOKEN") || undefined
   }
 });
 

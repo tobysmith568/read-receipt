@@ -12,6 +12,7 @@ interface ImportMetaEnv {
   readonly DEV_IP?: string;
   readonly FORCE_HTTP?: string;
   readonly IP_API_URL?: string;
+  readonly HEALTH_CHECK_TOKEN?: string;
 }
 
 interface ImportMeta {

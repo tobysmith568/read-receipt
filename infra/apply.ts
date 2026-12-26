@@ -7,11 +7,17 @@ async function main(): Promise<void> {
   const imageTag = requireEnv("IMAGE_TAG");
   const emailUser = requireEnv("EMAIL_USER");
   const emailPass = requireEnv("EMAIL_PASS");
+  const healthCheckToken = requireEnv("HEALTH_CHECK_TOKEN");
 
   await new ArtifactRegistryRepo(config.PROJECT, config.REGION, config.REPOSITORY).apply();
 
   await new SecretManagerSecret(config.PROJECT, config.EMAIL_USER_SECRET_ID, emailUser).apply();
   await new SecretManagerSecret(config.PROJECT, config.EMAIL_PASS_SECRET_ID, emailPass).apply();
+  await new SecretManagerSecret(
+    config.PROJECT,
+    config.HEALTH_CHECK_TOKEN_SECRET_ID,
+    healthCheckToken
+  ).apply();
 
   await new CloudRunService({
     project: config.PROJECT,
@@ -27,7 +33,8 @@ async function main(): Promise<void> {
     },
     secretEnvVars: {
       EMAIL_USER: config.EMAIL_USER_SECRET_ID,
-      EMAIL_PASS: config.EMAIL_PASS_SECRET_ID
+      EMAIL_PASS: config.EMAIL_PASS_SECRET_ID,
+      HEALTH_CHECK_TOKEN: config.HEALTH_CHECK_TOKEN_SECRET_ID
     },
     containerPort: 8080,
     maxInstances: 4,

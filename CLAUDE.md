@@ -147,7 +147,7 @@ Other notable pieces:
   needs `IP_API_URL=http://localhost:4527`.
 - `src/pages/api/health/ip.ts` reports whether the deployment can get location
   data from the real IP API (200 or 503). It needs a bearer token, and
-  `health.yml` calls it weekly.
+  `health.yml` calls it daily.
 - `src/utils/domain.ts` — derives the current request's domain (used to build
   absolute links inside emails) from the Fetch API `Request`'s `host` header.
 - Static pages (`404.astro`, `privacy.astro`, `terms.astro`, `licenses.astro`) are
